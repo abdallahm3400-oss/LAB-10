@@ -1,77 +1,37 @@
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.URL;
-import java.util.Scanner;
 
 public class BankFinder {
 
-    public static void main(String[] args) {
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.print("Enter the first 3 digits of your bank account number: ");
-        String inputDigits = scanner.nextLine().trim();
-
-        String fileUrl = "https://ewib.nbp.pl/plewibnra?dokNazwa=plewibnra.txt";
+    public static void main(String[] args) throws IOException {
 
 
+        URL url = new URL("https://ewib.nbp.pl/plewibnra?dokNazwa=plewibnra.txt");
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in));
 
-        String foundBankName = null;
-        String foundBankCode = null;
 
-        try (
+        System.out.println("Enter the first three digits of bank account");
+        String accountNumber = bufferedReader.readLine();
 
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(new URL(fileUrl).openStream(), "UTF-8")
-                )
-        ) {
+
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(url.openStream()))) {
             String line;
+            System.out.println("Reads data from a file");
 
-            while ((line = reader.readLine()) != null) {
+            while ((line = br.readLine()) != null) {
 
-                if (line.trim().isEmpty()) continue;
 
-                String trimmed = line.trim();
+                    String[] words = line.split("\\s+", 2);
+                    String bankNumber = words[0].trim();
+                    String bankName = words[1].trim();
 
-                if (trimmed.startsWith(inputDigits)) {
-
-                    String[] parts = trimmed.split("\\s{2,}", 2);
-
-                    if (parts.length >= 2) {
-                        foundBankCode = parts[0].trim();
-                        foundBankName = parts[1].trim();
-                    } else {
-                        foundBankCode = inputDigits;
-                        foundBankName = trimmed.substring(inputDigits.length()).trim();
+                    if (bankNumber.equals(accountNumber)) {
+                        System.out.println("Bank number : " + bankNumber + " Your bank name is: " + bankName);
+                        break;
                     }
-
-                    break;
                 }
-            }
-
-        } catch (Exception e) {
-
-            System.out.println("Error loading bank data: " + e.getMessage());
-            return;
+        } catch (IOException e) {
+            System.out.println("Data loading error");
         }
-
-
-        System.out.println("   RESULT   ");
-        if (foundBankName != null) {
-            System.out.println("Bank code prefix : " + foundBankCode);
-            System.out.println("Bank name        : " + foundBankName);
-            System.out.println("\nYour account starting with '" + inputDigits +
-                    "' belongs to: " + foundBankName);
-        } else {
-
-            System.out.println("No bank found for the code: " + inputDigits);
-            System.out.println("Please double-check the first 3 digits of your account number.");
-        }
-
-        scanner.close();
     }
 }
-
-
-
-
